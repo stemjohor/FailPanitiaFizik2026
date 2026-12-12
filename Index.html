@@ -189,11 +189,11 @@ function lukis(){
     '<table><thead><tr><th>BIL</th><th>KANDUNGAN &amp; FAIL EVIDEN</th><th>1</th><th>2</th><th>3</th><th>TB</th></tr></thead><tbody>'+baris+'</tbody></table>'+
     '<div class="sub" style="margin-top:8px">1 - Tiada · 2 - Ada tetapi tidak lengkap · 3 - Lengkap · TB - Tidak berkaitan (tidak dikira dalam peratus)</div>'+
     '<div class="jum" id="jum"></div></div>';
-  html+='<div class="panel"><h2>Fail dalam folder FAIL '+esc(f.kod)+'</h2><div class="sub">'+(BACA?'Semua fail eviden dalam FAIL '+esc(f.kod)+'. Klik nama fail untuk membukanya.':'Fail yang dimuat naik melalui butang "Tambah" dipadankan secara automatik. Fail yang diletak terus di Drive boleh dipadankan dengan item KANDUNGAN di bawah.')+'</div>'+
+  if(!BACA) html+='<div class="panel"><h2>Fail dalam folder FAIL '+esc(f.kod)+'</h2><div class="sub">'+(BACA?'Semua fail eviden dalam FAIL '+esc(f.kod)+'. Klik nama fail untuk membukanya.':'Fail yang dimuat naik melalui butang "Tambah" dipadankan secara automatik. Fail yang diletak terus di Drive boleh dipadankan dengan item KANDUNGAN di bawah.')+'</div>'+
     '<div class="cari"><input type="text" id="cari" placeholder="Cari nama fail…" oninput="lukisSenarai()">'+(BACA?'<input type="checkbox" id="belum" style="display:none">':'<label><input type="checkbox" id="belum" onchange="lukisSenarai()"> Belum dipadankan sahaja</label><button class="padam" id="btnPadam" onclick="padamDipilih()" disabled>🗑️ Padam fail dipilih</button>')+'</div>'+
     '<table class="senarai"><thead><tr>'+(BACA?'':'<th style="width:38px"><input type="checkbox" id="pilihSemua" title="Pilih semua" onchange="pilihSemua(this.checked)"></th>')+'<th>Fail</th><th style="width:130px">Kemas kini</th><th style="width:360px">Item KANDUNGAN</th></tr></thead><tbody id="senarai"></tbody></table></div>';
   document.getElementById('isi').innerHTML=html;
-  lukisJum(); lukisSenarai();
+  lukisJum(); if(!BACA) lukisSenarai();
 }
 
 function lukisJum(){
