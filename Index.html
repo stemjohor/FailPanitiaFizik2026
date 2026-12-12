@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--biru:#1d4e89;--biru2:#e8eef7;--garis:#d6dce5;--teks:#1f2937;--kelabu:#6b7280;--hijau:#15803d;--kuning:#b45309;--merah:#b91c1c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--teks);background:#f4f6f9;font-size:14px}
+  header{background:var(--biru);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;letter-spacing:.3px}
+  header .kecil{font-size:12px;opacity:.85;margin-top:2px}
+  header a{color:#fff;font-size:13px}
+  main{max-width:1180px;margin:0 auto;padding:18px}
+  .kad-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:18px}
+  .kad{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.15s}
+  .kad:hover{border-color:var(--biru)}
+  .kad.aktif{border:2px solid var(--biru);box-shadow:0 2px 8px rgba(29,78,137,.15)}
+  .kad .kod{font-weight:700;color:var(--biru)}
+  .kad .tjk{font-size:11.5px;color:var(--kelabu);margin:4px 0 8px;min-height:30px;line-height:1.3}
+  .bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden}
+  .bar>span{display:block;height:100%;background:var(--hijau)}
+  .kad .pct{display:flex;justify-content:space-between;font-size:12px;margin-top:5px;color:var(--kelabu)}
+  .panel{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .panel h2{margin:0 0 4px;font-size:17px}
+  .panel .sub{color:var(--kelabu);font-size:12.5px;margin-bottom:12px}
+  .alat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  button,.btn{font:inherit;font-size:13px;border:1px solid var(--biru);background:#fff;color:var(--biru);border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  button.utama{background:var(--biru);color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  table{width:100%;border-collapse:collapse}
+  th,td{border:1px solid var(--garis);padding:6px 8px;vertical-align:top}
+  th{background:var(--biru2);font-size:12.5px}
+  td.c{text-align:center;vertical-align:middle;width:44px}
+  td.bil{text-align:center;width:44px;color:var(--kelabu)}
+  tr.bhg td{background:var(--biru2);font-weight:700;text-align:center}
+  tr.tiada td.nm{border-left:3px solid var(--merah)}
+  .nm .t{font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .chip{font-size:11.5px;background:#eef6ff;border:1px solid #cfe1f7;border-radius:12px;padding:1px 8px;color:var(--biru);text-decoration:none;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip:hover{background:#dcebfd}
+  .nofail{font-size:11.5px;color:var(--merah)}
+  input[type=radio]{width:16px;height:16px;cursor:pointer;accent-color:var(--biru)}
+  .jum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+  .jum div{background:#f8fafc;border:1px solid var(--garis);border-radius:8px;padding:8px 10px}
+  .jum b{display:block;font-size:18px}
+  .jum small{color:var(--kelabu);font-size:11.5px}
+  .senarai td{font-size:13px;vertical-align:middle}
+  .senarai select{font:inherit;font-size:12px;max-width:340px;width:100%;padding:3px}
+  .cari{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .cari input[type=text]{font:inherit;padding:6px 10px;border:1px solid var(--garis);border-radius:6px;min-width:240px}
+  .ikon{font-size:15px;margin-right:4px}
+  .kosong{color:var(--kelabu);text-align:center;padding:18px}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:9;max-width:90%}
+  #toast a{color:#93c5fd}
+  .muat{color:var(--kelabu);padding:30px;text-align:center}
+  .lencana{display:inline-block;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:12px;margin-left:8px;vertical-align:middle}
+  .tanda{font-weight:700;color:var(--hijau)}
+  .tanda.tb{color:var(--kelabu);font-size:11px}
+  button.padam{border-color:var(--merah);color:var(--merah);margin-left:auto}
+  button.padam:not(:disabled):hover{background:#fee2e2}
+  tr.dipilih td{background:#fef2f2}
+  .senarai input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--merah)}
+  .ubah{color:var(--kuning);font-size:12px;margin-left:6px}
+  .aksi{display:flex;gap:6px;margin-top:6px}
+  .aksi button{font-size:11.5px;padding:3px 9px;border-radius:12px}
+  .chip.pt{background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;padding-right:4px}
+  .chip .x{border:none;background:none;color:#9ca3af;cursor:pointer;padding:0 3px;font-size:12px}
+  .chip .x:hover{color:#b91c1c}
+  .chipw{display:inline-flex;align-items:center}
+  #modal{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-start;justify-content:center;z-index:8;padding:40px 12px;overflow:auto}
+  #modal .kotak{background:#fff;border-radius:12px;max-width:520px;width:100%;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  #modal h3{margin:0 0 4px;font-size:16px}
+  #modal .sub{color:var(--kelabu);font-size:12.5px;margin-bottom:12px}
+  .tab{display:flex;gap:6px;margin-bottom:12px}
+  .tab button{border-radius:16px}
+  .tab button.on{background:var(--biru);color:#fff}
+  .medan{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px}
+  .medan input[type=text],.medan input[type=url]{font:inherit;padding:7px 10px;border:1px solid var(--garis);border-radius:6px}
+  .drop{border:2px dashed var(--garis);border-radius:10px;padding:18px;text-align:center;color:var(--kelabu);font-size:13px}
+  .drop.atas{border-color:var(--biru);background:var(--biru2)}
+  #senaraiPilih{font-size:12.5px;margin:8px 0;max-height:140px;overflow:auto}
+  .kaki{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  #qrBox{display:flex;justify-content:center;padding:10px}
+  #qrBox img,#qrBox canvas{border:8px solid #fff;box-shadow:0 0 0 1px var(--garis)}
+  .qrurl{font-size:11px;color:var(--kelabu);word-break:break-all;text-align:center}
+  #cetak{display:none}
+  @media print{
+    body.cetak>*{display:none!important}
+    body.cetak #cetak{display:block!important}
+    #cetak .g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    #cetak .q{border:1px solid #999;border-radius:6px;padding:8px;text-align:center;font-size:10px;page-break-inside:avoid}
+    #cetak .q img{width:150px;height:150px}
+    #cetak h4{margin:0 0 8px;font-size:13px}
+  }
+  @media (max-width:700px){td.c{width:32px;padding:4px}.chip{max-width:180px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Sistem Fail Panitia <span id="hSubjek">FIZIK</span> <span id="hTahun"></span><span id="hMod"></span></h1>
+    <div class="kecil" id="hSekolah"></div>
+  </div>
+  <div><a id="hRoot" href="#" target="_blank">Buka folder utama di Drive ↗</a></div>
+</header>
+<main>
+  <div id="kad" class="kad-wrap"><div class="muat">Memuatkan data…</div></div>
+  <div id="isi"></div>
+</main>
+<div id="toast"></div>
+<div id="modal" onclick="if(event.target===this)tutup()"><div class="kotak" id="modalIsi"></div></div>
+<div id="cetak"></div>
+
+<script>
+var BACA = <?!= JSON.stringify(!!bacaSahaja) ?>;
+var D = null, aktif = null, F = null, ubahBelumSimpan = false;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(html, ms){var t=document.getElementById('toast');t.innerHTML=html;t.style.display='block';clearTimeout(toast._t);if(ms!==0)toast._t=setTimeout(function(){t.style.display='none';},ms||3500);}
+function gagal(e){toast('Ralat: '+esc(e && e.message ? e.message : e),6000);sibuk(false);}
+function sibuk(b){document.querySelectorAll('button').forEach(function(x){x.disabled=b;});}
+function ikon(j){if(j==='folder')return'📁';if(/pdf/.test(j))return'📕';if(/document|word/.test(j))return'📄';if(/sheet|excel/.test(j))return'📊';if(/presentation|powerpoint/.test(j))return'📽️';if(/image/.test(j))return'🖼️';return'📎';}
+
+function kira(m){var c1=0,c2=0,c3=0,tb=0,k=0;m.forEach(function(v){if(v===1)c1++;else if(v===2)c2++;else if(v===3)c3++;else if(v==='TB')tb++;else k++;});var b=c1+c2*2+c3*3,maks=(m.length-tb)*3,p=maks?b/maks*100:0;return{c1:c1,c2:c2,c3:c3,tb:tb,kosong:k,jumB:b,maks:maks,peratus:p,peratusTeks:p.toFixed(2)+'%'};}
+
+function mula(){
+  google.script.run.withSuccessHandler(function(d){
+    D=d;
+    document.getElementById('hSubjek').textContent=d.subjek;
+    document.getElementById('hTahun').textContent=d.tahun;
+    document.getElementById('hSekolah').textContent=d.sekolah+(d.pengguna?' · '+d.pengguna:'');
+    document.getElementById('hRoot').href=d.rootUrl;
+    if(!d.bolehSunting) BACA=true;
+    if(BACA){document.getElementById('hMod').innerHTML='<span class="lencana">👁 Lihat sahaja</span>';document.title='Paparan Fail Panitia '+d.subjek;}
+    pilih(aktif||d.fails[0].kod);
+  }).withFailureHandler(gagal).getDashboard();
+}
+
+function lukisKad(){
+  document.getElementById('kad').innerHTML=D.fails.map(function(f){
+    var r=f.ringkasan, p=Math.round(r.peratus);
+    return '<div class="kad'+(f.kod===aktif?' aktif':'')+'" onclick="pilih(\''+f.kod+'\')">'+
+      '<div class="kod">FAIL '+esc(f.kod)+'</div><div class="tjk">'+esc(f.tajuk)+'</div>'+
+      '<div class="bar"><span style="width:'+p+'%"></span></div>'+
+      '<div class="pct"><span>'+r.peratusTeks+'</span><span>'+f.fail.length+' fail</span></div></div>';
+  }).join('');
+}
+
+function pilih(kod){
+  if(ubahBelumSimpan && kod!==aktif && !confirm('Perubahan senarai semak belum disimpan. Teruskan tanpa simpan?')) return;
+  ubahBelumSimpan=false; aktif=kod;
+  F=D.fails.filter(function(x){return x.kod===kod;})[0];
+  lukisKad(); lukis();
+}
+
+function gantiFail(f){
+  for(var i=0;i<D.fails.length;i++) if(D.fails[i].kod===f.kod) D.fails[i]=f;
+  if(f.kod===aktif){F=f;}
+  lukisKad(); if(f.kod===aktif) lukis();
+}
+
+function lukis(){
+  var f=F, i=0, html='';
+  var failIkutItem={}; f.fail.forEach(function(x){ if(x.item>=0){(failIkutItem[x.item]=failIkutItem[x.item]||[]).push(x);} });
+  var baris='';
+  f.bahagian.forEach(function(b,bi){
+    if(b.nama) baris+='<tr class="bhg"><td>'+(bi+1)+'.</td><td colspan="5">'+esc(b.nama)+'</td></tr>';
+    for(var j=0;j<b.bil;j++){
+      var v=f.markah[i], fl=failIkutItem[i]||[], pt=(f.pautan&&f.pautan[i])||[], ada=fl.length+pt.length;
+      var chips=ada? '<div class="chips">'+fl.map(function(x){return '<a class="chip" target="_blank" href="'+esc(x.url)+'" title="'+esc(x.nama)+'">'+ikon(x.jenis)+' '+esc(x.nama)+'</a>';}).join('')+
+        pt.map(function(p){return '<span class="chip pt chipw"><a target="_blank" style="color:inherit;text-decoration:none" href="'+esc(p.url)+'" title="'+esc(p.url)+'">🔗 '+esc(p.tajuk)+'</a>'+(BACA?'':'<button class="x" title="Buang pautan" onclick="buangPt('+i+',\''+esc(p.id)+'\')">✕</button>')+'</span>';}).join('')+'</div>' : '<div class="nofail">Tiada fail/pautan eviden</div>';
+      chips+='<div class="aksi">'+(BACA?'':'<button onclick="bukaTambah('+i+')">➕ Tambah fail / pautan</button>')+'<button onclick="bukaQR('+i+')">▦ QR</button></div>';
+      baris+='<tr class="'+(ada?'':'tiada')+'"><td class="bil">'+(b.nama?'':(j+1))+'</td><td class="nm"><span class="t">'+esc(f.items[i])+'</span>'+chips+'</td>'+
+        [1,2,3,'TB'].map(function(n){return BACA ? '<td class="c">'+(v===n?'<span class="tanda'+(n==='TB'?' tb':'')+'">'+(n==='TB'?'TB':'✓')+'</span>':'')+'</td>'
+          : '<td class="c"><input type="radio" name="m'+i+'" value="'+n+'"'+(v===n?' checked':'')+' onchange="tanda('+i+',\''+n+'\')"></td>';}).join('')+'</tr>';
+      i++;
+    }
+  });
+  var k=f.kemaskini? 'Dikemas kini '+esc(f.kemaskini.pada)+(f.kemaskini.oleh?' oleh '+esc(f.kemaskini.oleh):'') : 'Nilai asal dari borang senarai semak';
+  html+='<div class="panel"><h2>FAIL '+esc(f.kod)+' — '+esc(f.tajuk)+'</h2><div class="sub">'+k+'<span id="ubah" class="ubah"></span></div>'+
+    '<div class="alat"><a class="btn" target="_blank" href="'+esc(f.folderUrl)+'">📁 Buka folder FAIL '+esc(f.kod)+'</a>'+
+    (BACA?'':'<button class="utama" onclick="simpan()">💾 Simpan senarai semak</button>'+
+    '<button onclick="jana()">🖨️ Jana dokumen senarai semak (Doc + PDF)</button>')+
+    '<button onclick="cetakSemuaQR()">▦ Cetak semua QR</button>'+
+    (BACA?'':'<button onclick="bukaPaparan()">👁 Pautan paparan (lihat sahaja)</button>')+
+    '<button onclick="muatSemula()">↻ Muat semula</button></div>'+
+    '<table><thead><tr><th>BIL</th><th>KANDUNGAN &amp; FAIL EVIDEN</th><th>1</th><th>2</th><th>3</th><th>TB</th></tr></thead><tbody>'+baris+'</tbody></table>'+
+    '<div class="sub" style="margin-top:8px">1 - Tiada · 2 - Ada tetapi tidak lengkap · 3 - Lengkap · TB - Tidak berkaitan (tidak dikira dalam peratus)</div>'+
+    '<div class="jum" id="jum"></div></div>';
+  html+='<div class="panel"><h2>Fail dalam folder FAIL '+esc(f.kod)+'</h2><div class="sub">'+(BACA?'Semua fail eviden dalam FAIL '+esc(f.kod)+'. Klik nama fail untuk membukanya.':'Fail yang dimuat naik melalui butang "Tambah" dipadankan secara automatik. Fail yang diletak terus di Drive boleh dipadankan dengan item KANDUNGAN di bawah.')+'</div>'+
+    '<div class="cari"><input type="text" id="cari" placeholder="Cari nama fail…" oninput="lukisSenarai()">'+(BACA?'<input type="checkbox" id="belum" style="display:none">':'<label><input type="checkbox" id="belum" onchange="lukisSenarai()"> Belum dipadankan sahaja</label><button class="padam" id="btnPadam" onclick="padamDipilih()" disabled>🗑️ Padam fail dipilih</button>')+'</div>'+
+    '<table class="senarai"><thead><tr>'+(BACA?'':'<th style="width:38px"><input type="checkbox" id="pilihSemua" title="Pilih semua" onchange="pilihSemua(this.checked)"></th>')+'<th>Fail</th><th style="width:130px">Kemas kini</th><th style="width:360px">Item KANDUNGAN</th></tr></thead><tbody id="senarai"></tbody></table></div>';
+  document.getElementById('isi').innerHTML=html;
+  lukisJum(); lukisSenarai();
+}
+
+function lukisJum(){
+  var r=kira(F.markah);
+  document.getElementById('jum').innerHTML=
+    '<div><small>JUM A (1 / 2 / 3)</small><b>'+r.c1+' / '+r.c2+' / '+r.c3+'</b></div>'+
+    '<div><small>JUM A ×1 / ×2 / ×3</small><b>'+r.c1+' / '+(r.c2*2)+' / '+(r.c3*3)+'</b></div>'+
+    '<div><small>JUM B</small><b>'+r.jumB+'</b></div>'+
+    '<div><small>PERATUS = JUM B/'+r.maks+' × 100</small><b>'+r.peratusTeks+'</b></div>'+
+    (r.kosong?'<div><small>Belum ditanda</small><b style="color:#b45309">'+r.kosong+'</b></div>':'');
+}
+
+var dipilih={};
+function lukisSenarai(){
+  var ada={}; F.fail.forEach(function(x){ada[x.id]=1;}); Object.keys(dipilih).forEach(function(k){if(!ada[k])delete dipilih[k];});
+  var q=(document.getElementById('cari').value||'').toLowerCase(), belum=document.getElementById('belum').checked;
+  var opsi='<option value="-1">— Belum dipadankan —</option>'+F.items.map(function(n,i){return '<option value="'+i+'">'+(i+1)+'. '+esc(n)+'</option>';}).join('');
+  var rows=F.fail.filter(function(x){return (!q||x.nama.toLowerCase().indexOf(q)>=0)&&(!belum||x.item<0);}).map(function(x){
+    return '<tr'+(dipilih[x.id]?' class="dipilih"':'')+'>'+(BACA?'':'<td class="c"><input type="checkbox" class="pf" value="'+esc(x.id)+'"'+(dipilih[x.id]?' checked':'')+' onchange="tandaPilih(this)"></td>')+'<td><span class="ikon">'+ikon(x.jenis)+'</span><a target="_blank" href="'+esc(x.url)+'">'+esc(x.nama)+'</a></td><td>'+esc(x.tarikh)+'</td>'+
+      (BACA ? '<td>'+(x.item>=0?(x.item+1)+'. '+esc(F.items[x.item]):'<span style="color:#6b7280">—</span>')+'</td></tr>'
+        : '<td><select onchange="padan(\''+x.id+'\',this.value)">'+opsi.replace('value="'+x.item+'"','value="'+x.item+'" selected')+'</select></td></tr>');
+  });
+  setTimeout(kemasPilih,0);
+  document.getElementById('senarai').innerHTML=rows.length?rows.join(''):'<tr><td colspan="'+(BACA?3:4)+'" class="kosong">'+(F.fail.length?'Tiada fail sepadan dengan carian.':'Folder ini masih kosong. Klik "Buka folder" untuk menambah fail di Drive.')+'</td></tr>';
+}
+
+function tanda(i,n){F.markah[i]=(n==='TB')?'TB':Number(n);ubahBelumSimpan=true;document.getElementById('ubah').textContent='· Ada perubahan belum disimpan';lukisJum();}
+
+function simpan(){
+  sibuk(true);toast('Menyimpan…',0);
+  google.script.run.withSuccessHandler(function(f){ubahBelumSimpan=false;sibuk(false);gantiFail(f);toast('Senarai semak FAIL '+f.kod+' disimpan.');}).withFailureHandler(gagal).simpanMarkah(F.kod,F.markah);
+}
+
+function padan(id,item){
+  toast('Memadankan fail…',0);
+  var markah=F.markah.slice(), simpanUbah=ubahBelumSimpan;
+  google.script.run.withSuccessHandler(function(f){if(simpanUbah){f.markah=markah;}gantiFail(f);if(simpanUbah)document.getElementById('ubah').textContent='· Ada perubahan belum disimpan';toast('Padanan fail dikemas kini.');}).withFailureHandler(gagal).padankanFail(F.kod,id,Number(item));
+}
+
+function jana(){
+  var teruskan=function(){
+    sibuk(true);toast('Menjana dokumen senarai semak…',0);
+    google.script.run.withSuccessHandler(function(r){sibuk(false);gantiFail(r.fail);toast('Siap: <a target="_blank" href="'+esc(r.docUrl)+'">Buka Google Doc</a> · <a target="_blank" href="'+esc(r.pdfUrl)+'">Buka PDF</a>',15000);}).withFailureHandler(gagal).janaSenaraiSemak(F.kod);
+  };
+  if(ubahBelumSimpan){
+    sibuk(true);toast('Menyimpan dahulu…',0);
+    google.script.run.withSuccessHandler(function(f){ubahBelumSimpan=false;gantiFail(f);teruskan();}).withFailureHandler(gagal).simpanMarkah(F.kod,F.markah);
+  } else teruskan();
+}
+
+function muatSemula(){
+  if(ubahBelumSimpan && !confirm('Perubahan belum disimpan akan hilang. Teruskan?')) return;
+  ubahBelumSimpan=false;toast('Memuat semula…',0);
+  google.script.run.withSuccessHandler(function(f){gantiFail(f);toast('Data dikemas kini.');}).withFailureHandler(gagal).getFail(F.kod);
+}
+
+/* ---------- Terima data baharu tanpa hilang tanda yang belum disimpan ---------- */
+function terima(f){
+  if(ubahBelumSimpan && f.kod===aktif){ f.markah=F.markah.slice(); }
+  var ubah=ubahBelumSimpan; gantiFail(f);
+  if(ubah && f.kod===aktif){ var u=document.getElementById('ubah'); if(u) u.textContent='· Ada perubahan belum disimpan'; }
+}
+
+/* ---------- Modal ---------- */
+function buka(html){document.getElementById('modalIsi').innerHTML=html;document.getElementById('modal').style.display='flex';}
+function tutup(){document.getElementById('modal').style.display='none';document.getElementById('modalIsi').innerHTML='';}
+
+/* ---------- Tambah fail / pautan ---------- */
+var itemTambah=-1, failDipilih=[];
+function bukaTambah(i){
+  itemTambah=i; failDipilih=[];
+  buka('<h3>Tambah eviden</h3><div class="sub">FAIL '+esc(F.kod)+' · '+(i+1)+'. '+esc(F.items[i])+'</div>'+
+    '<div class="tab"><button id="tbF" class="on" onclick="tabTambah(1)">📤 Muat naik fail</button><button id="tbP" onclick="tabTambah(2)">🔗 Tambah pautan</button></div>'+
+    '<div id="pnF"><label class="drop" id="drop">Klik untuk pilih fail atau seret fail ke sini<br><small>PDF, Word (doc/docx), Excel (xls/xlsx), gambar (jpg/jpeg/png) · maks '+D.saizMaksMB+' MB setiap fail</small>'+
+      '<input type="file" id="inFail" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="display:none" onchange="pilihFail(this.files)"></label>'+
+      '<div id="senaraiPilih"></div>'+
+      '<div class="kaki"><button onclick="tutup()">Batal</button><button class="utama" id="btnNaik" onclick="muatNaik()" disabled>Muat naik</button></div></div>'+
+    '<div id="pnP" style="display:none"><div class="medan">Tajuk pautan<input type="text" id="inTajuk" placeholder="cth: Minit Mesyuarat 1 (Google Doc)"></div>'+
+      '<div class="medan">Pautan (URL)<input type="url" id="inUrl" placeholder="https://..."></div>'+
+      '<div class="kaki"><button onclick="tutup()">Batal</button><button class="utama" onclick="simpanPt()">Simpan pautan</button></div></div>');
+  var d=document.getElementById('drop');
+  ['dragenter','dragover'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.add('atas');});});
+  ['dragleave','drop'].forEach(function(ev){d.addEventListener(ev,function(e){e.preventDefault();d.classList.remove('atas');});});
+  d.addEventListener('drop',function(e){pilihFail(e.dataTransfer.files);});
+}
+function tabTambah(n){
+  document.getElementById('pnF').style.display=n===1?'':'none';document.getElementById('pnP').style.display=n===2?'':'none';
+  document.getElementById('tbF').className=n===1?'on':'';document.getElementById('tbP').className=n===2?'on':'';
+}
+function pilihFail(list){
+  var ok=/\.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png)$/i, maks=D.saizMaksMB*1024*1024, html='';
+  failDipilih=[];
+  Array.prototype.forEach.call(list,function(f){
+    var sebab=!ok.test(f.name)?'jenis tidak dibenarkan':(f.size>maks?'melebihi '+D.saizMaksMB+' MB':'');
+    if(!sebab) failDipilih.push(f);
+    html+='<div>'+(sebab?'⛔ ':'✅ ')+esc(f.name)+' <span style="color:#6b7280">('+(f.size/1048576).toFixed(2)+' MB'+(sebab?' — '+sebab:'')+')</span></div>';
+  });
+  document.getElementById('senaraiPilih').innerHTML=html;
+  document.getElementById('btnNaik').disabled=!failDipilih.length;
+}
+function muatNaik(){
+  var senarai=failDipilih.slice(), n=0, kod=F.kod, item=itemTambah;
+  if(!senarai.length) return;
+  document.getElementById('btnNaik').disabled=true;
+  var seterusnya=function(){
+    if(n>=senarai.length){ tutup(); toast('✅ '+senarai.length+' fail dimuat naik ke FAIL '+kod+'.'); return; }
+    var fl=senarai[n]; toast('Memuat naik '+(n+1)+'/'+senarai.length+': '+esc(fl.name)+'…',0);
+    var r=new FileReader();
+    r.onload=function(){
+      var b64=String(r.result).split(',')[1]||'';
+      google.script.run.withSuccessHandler(function(f){terima(f);n++;seterusnya();})
+        .withFailureHandler(function(e){gagal(e);document.getElementById('btnNaik')&&(document.getElementById('btnNaik').disabled=false);})
+        .muatNaikFail(kod,item,fl.name,fl.type,b64);
+    };
+    r.onerror=function(){gagal('Fail tidak dapat dibaca: '+fl.name);};
+    r.readAsDataURL(fl);
+  };
+  seterusnya();
+}
+function simpanPt(){
+  var t=document.getElementById('inTajuk').value.trim(), u=document.getElementById('inUrl').value.trim();
+  if(!/^https?:\/\/\S+$/i.test(u)){toast('Masukkan pautan yang sah (bermula dengan https://).');return;}
+  toast('Menyimpan pautan…',0);
+  google.script.run.withSuccessHandler(function(f){terima(f);tutup();toast('🔗 Pautan disimpan.');}).withFailureHandler(gagal).tambahPautan(F.kod,itemTambah,t,u);
+}
+function tandaPilih(cb){
+  if(cb.checked) dipilih[cb.value]=1; else delete dipilih[cb.value];
+  cb.closest('tr').className=cb.checked?'dipilih':'';
+  kemasPilih();
+}
+function pilihSemua(on){
+  document.querySelectorAll('#senarai input.pf').forEach(function(cb){cb.checked=on;tandaPilih(cb);});
+}
+function kemasPilih(){
+  var n=Object.keys(dipilih).length, b=document.getElementById('btnPadam');
+  if(b){b.disabled=!n;b.textContent='🗑️ Padam fail dipilih'+(n?' ('+n+')':'');}
+  var s=document.getElementById('pilihSemua'), cbs=document.querySelectorAll('#senarai input.pf');
+  if(s){var k=0;cbs.forEach(function(c){if(c.checked)k++;});s.checked=cbs.length>0&&k===cbs.length;s.indeterminate=k>0&&k<cbs.length;}
+}
+function padamDipilih(){
+  var ids=Object.keys(dipilih); if(!ids.length) return;
+  var nama=F.fail.filter(function(x){return dipilih[x.id];}).map(function(x){return '• '+x.nama;});
+  if(!confirm('Padam '+ids.length+' fail berikut daripada sistem dan Google Drive?\n\n'+nama.slice(0,15).join('\n')+(nama.length>15?'\n… dan '+(nama.length-15)+' lagi':'')+
+    '\n\nFail akan dipindahkan ke Trash Google Drive dan boleh dipulihkan dalam tempoh 30 hari.')) return;
+  sibuk(true);toast('Memadam '+ids.length+' fail…',0);
+  google.script.run.withSuccessHandler(function(f){
+    dipilih={};sibuk(false);terima(f);
+    toast('🗑️ '+f.dipadam+' fail dipadam'+(f.gagalPadam?' · '+f.gagalPadam+' gagal (bukan dalam folder ini atau tiada akses)':'')+'.',6000);
+  }).withFailureHandler(gagal).padamFail(F.kod,ids);
+}
+function buangPt(i,id){
+  if(!confirm('Buang pautan ini daripada item?')) return;
+  toast('Membuang pautan…',0);
+  google.script.run.withSuccessHandler(function(f){terima(f);toast('Pautan dibuang.');}).withFailureHandler(gagal).buangPautan(F.kod,i,id);
+}
+
+/* ---------- Kod QR ---------- */
+function urlItem(kod,i){return D.appUrl+'?fail='+encodeURIComponent(kod)+'&item='+i;}
+function buatQR(el,teks,saiz){
+  if(typeof QRCode==='undefined'){el.innerHTML='<div class="nofail">Pustaka QR tidak dapat dimuatkan.</div>';return;}
+  new QRCode(el,{text:teks,width:saiz,height:saiz,correctLevel:QRCode.CorrectLevel.M});
+}
+function bukaQR(i){
+  var url=urlItem(F.kod,i);
+  buka('<h3>Kod QR eviden</h3><div class="sub">FAIL '+esc(F.kod)+' · '+(i+1)+'. '+esc(F.items[i])+'</div>'+
+    '<div id="qrBox"></div><div class="qrurl">'+esc(url)+'</div>'+
+    '<div class="sub" style="margin-top:8px;text-align:center">Imbas untuk melihat semua fail dan pautan eviden item ini (perlu log masuk akaun moe-dl).</div>'+
+    '<div class="kaki"><a class="btn" target="_blank" href="'+esc(url)+'">Buka halaman</a><button onclick="muatTurunQR('+i+')">⬇ Muat turun PNG</button><button onclick="cetakQR(['+i+'])">🖨️ Cetak</button><button class="utama" onclick="tutup()">Tutup</button></div>');
+  buatQR(document.getElementById('qrBox'),url,220);
+}
+function dataQR(el){var c=el.querySelector('canvas');return c?c.toDataURL('image/png'):(el.querySelector('img')||{}).src;}
+function muatTurunQR(i){
+  var src=dataQR(document.getElementById('qrBox'));
+  if(!src){toast('QR belum sedia.');return;}
+  var a=document.createElement('a');a.href=src;a.download='QR FAIL '+F.kod+' item '+(i+1)+'.png';document.body.appendChild(a);a.click();a.remove();
+}
+function cetakQR(senarai){
+  var c=document.getElementById('cetak');
+  c.innerHTML='<h4>'+esc(D.sekolah)+' · Fail Panitia '+esc(D.subjek)+' '+esc(D.tahun)+' · FAIL '+esc(F.kod)+'</h4><div class="g"></div>';
+  var g=c.querySelector('.g');
+  senarai.forEach(function(i){
+    var tmp=document.createElement('div');buatQR(tmp,urlItem(F.kod,i),300);
+    var src=dataQR(tmp);
+    g.insertAdjacentHTML('beforeend','<div class="q"><img src="'+src+'"><div><b>'+(i+1)+'.</b> '+esc(F.items[i])+'</div></div>');
+  });
+  document.body.classList.add('cetak');
+  setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('cetak');},500);},300);
+}
+function bukaPaparan(){
+  var url=D.appUrl+'?mod=lihat';
+  buka('<h3>Pautan paparan (lihat sahaja)</h3><div class="sub">Kongsi pautan atau kod QR ini kepada guru/penyemak. Mereka boleh melihat senarai semak dan membuka eviden, tetapi tidak boleh menyunting.</div>'+
+    '<div id="qrBox"></div><div class="qrurl">'+esc(url)+'</div>'+
+    '<div class="kaki"><a class="btn" target="_blank" href="'+esc(url)+'">Buka paparan</a><button onclick="salin(\''+esc(url)+'\')">📋 Salin pautan</button><button onclick="muatTurunQRNama(\'QR Paparan Fail Panitia\')">⬇ Muat turun QR</button><button class="utama" onclick="tutup()">Tutup</button></div>');
+  buatQR(document.getElementById('qrBox'),url,220);
+}
+function salin(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Pautan disalin.');},function(){prompt('Salin pautan ini:',t);});}
+  else prompt('Salin pautan ini:',t);
+}
+function muatTurunQRNama(nama){
+  var src=dataQR(document.getElementById('qrBox'));if(!src)return;
+  var a=document.createElement('a');a.href=src;a.download=nama+'.png';document.body.appendChild(a);a.click();a.remove();
+}
+function cetakSemuaQR(){cetakQR(F.items.map(function(_,i){return i;}));}
+
+window.addEventListener('beforeunload',function(e){if(!BACA&&ubahBelumSimpan){e.preventDefault();e.returnValue='';}});
+mula();
+</script>
+</body>
+</html>
