@@ -38,10 +38,10 @@ Sistem web (Google Apps Script) untuk mengurus **Fail Panitia Fizik 2026 SMK Ser
 | Pautan | Kegunaan |
 |---|---|
 | https://stemjohor.github.io/FailPanitiaFizik2026/ | Halaman utama (pilih Paparan atau Sistem) |
-| https://stemjohor.github.io/FailPanitiaFizik2026/lihat/ | Paparan lihat sahaja (guru / penyemak) |
+| https://stemjohor.github.io/FailPanitiaFizik2026/lihat/ | Paparan lihat sahaja – **terbuka kepada sesiapa, tanpa log masuk** |
 | https://stemjohor.github.io/FailPanitiaFizik2026/sunting/ | Sistem sunting (Ketua Panitia / penyunting) |
 
-Semua pautan memerlukan log masuk akaun **moe-dl**.
+Paparan lihat sahaja menggunakan deployment awam (*Who has access: Anyone*). Sistem sunting memerlukan log masuk akaun **moe-dl** dan hanya e-mel dalam `PENYUNTING` boleh menyunting. Fail eviden dikongsi "sesiapa yang ada pautan boleh lihat" (fungsi `kongsiSemuaEviden`).
 
 Pautan Apps Script:
 
