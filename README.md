@@ -35,6 +35,21 @@ Sistem web (Google Apps Script) untuk mengurus **Fail Panitia Fizik 2026 SMK Ser
 
 ## Pautan
 
+| Pautan | Kegunaan |
+|---|---|
+| https://stemjohor.github.io/FailPanitiaFizik2026/ | Halaman utama (pilih Paparan atau Sistem) |
+| https://stemjohor.github.io/FailPanitiaFizik2026/lihat/ | Paparan lihat sahaja (guru / penyemak) |
+| https://stemjohor.github.io/FailPanitiaFizik2026/sunting/ | Sistem sunting (Ketua Panitia / penyunting) |
+
+Semua pautan memerlukan log masuk akaun **moe-dl**.
+
+Pautan Apps Script:
+
 - Mod sunting: `<URL web app>`
 - Mod lihat sahaja: `<URL web app>?mod=lihat`
 - Halaman eviden item (QR): `<URL web app>?fail=3.1.2.1&item=0`
+
+## GitHub Pages
+
+Folder `docs/` mengandungi halaman pautan pendek (GitHub Pages: cabang `main`, folder `/docs`).
+Jika pautan web app bertukar (deployment baharu), kemas kini URL dalam `docs/lihat/index.html` dan `docs/sunting/index.html`.
