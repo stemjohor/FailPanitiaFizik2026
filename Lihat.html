@@ -25,6 +25,8 @@
   .ralat{color:#b91c1c}
   footer{text-align:center;font-size:12px;color:#6b7280;padding:10px}
   footer a{color:#1d4e89}
+  .cetak{display:block;width:100%;margin-top:4px;padding:11px;font:inherit;font-size:14px;font-weight:600;color:#fff;background:#1d4e89;border:none;border-radius:8px;cursor:pointer}
+  @media print{ .cetak,footer{display:none} body{background:#fff} .kad{border-color:#999} a.e{border-color:#999} }
 </style>
 </head>
 <body>
@@ -56,6 +58,7 @@
       <a class="e" href="<?= p.url ?>" target="_blank"><span class="i">🔗</span><span><span class="n"><?= p.tajuk ?></span><br><span class="m"><?= p.pada ?></span></span></a>
     <? } ?>
   </div>
+  <button class="cetak" onclick="window.print()">📄 Cetak PDF</button>
 <? } ?>
 </main>
 <footer><a href="<?= appUrl ?>" target="_top">Lihat semua FAIL Panitia <?= subjek ?></a></footer>
