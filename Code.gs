@@ -75,9 +75,12 @@ const FAILS = [
 
 /* ---------------- Web app ---------------- */
 
-// Fail yang dimuat naik melalui sistem dikongsi "sesiapa dalam domain yang ada pautan boleh lihat"
-// supaya guru/penyemak yang mengimbas kod QR boleh membukanya.
-const KONGSI_DOMAIN = true;
+// Pautan paparan awam (deployment "Anyone"): digunakan untuk kod QR dan pautan paparan lihat sahaja.
+const URL_AWAM = 'https://script.google.com/macros/s/AKfycbz6Gd8KbADkdCyHMKBEZN1Yojbv1zL4yD_Psu1XOj6vYrUuCRwH2LqcUVKK9qIP5xh0wQ/exec';
+
+// Fail eviden dikongsi "sesiapa yang ada pautan boleh lihat" supaya sesiapa yang mengimbas
+// kod QR boleh membukanya. Tukar kepada false untuk hadkan kepada domain sekolah sahaja.
+const KONGSI_AWAM = true;
 const SAIZ_MAKS_MB = 20;
 const JENIS_DIBENARKAN = /\.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png)$/i;
 
@@ -121,7 +124,7 @@ function halamanItem_(kod, item) {
   } catch (err) {
     t.ralat = err.message; t.kod = kod; t.tajuk = ''; t.bil = ''; t.nama = ''; t.status = ''; t.statusKod = ''; t.fail = []; t.pautan = [];
   }
-  t.subjek = SUBJEK; t.sekolah = SEKOLAH.nama; t.tahun = TAHUN; t.appUrl = ScriptApp.getService().getUrl() + '?mod=lihat';
+  t.subjek = SUBJEK; t.sekolah = SEKOLAH.nama; t.tahun = TAHUN; t.appUrl = URL_AWAM || (ScriptApp.getService().getUrl() + '?mod=lihat');
   return t.evaluate().setTitle('Eviden FAIL ' + kod + ' — ' + SUBJEK)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -142,6 +145,7 @@ function getDashboard() {
     pengguna: Session.getActiveUser().getEmail() || '',
     rootUrl: DriveApp.getFolderById(ROOT_FOLDER_ID).getUrl(),
     appUrl: ScriptApp.getService().getUrl(),
+    urlAwam: URL_AWAM,
     bolehSunting: bolehSunting_(),
     saizMaksMB: SAIZ_MAKS_MB,
     fails: FAILS.map(f => dataFail_(f, peta[f.kod]))
@@ -196,9 +200,7 @@ function muatNaikFail(kod, item, nama, mime, base64) {
   const file = folder.createFile(Utilities.newBlob(bytes, mime || 'application/octet-stream', nama));
   file.setDescription('FAIL ' + kod + ' | Item ' + (item + 1) + ': ' + senaraiItem_(f)[item] +
     ' | Dimuat naik oleh ' + (Session.getActiveUser().getEmail() || '-') + ' pada ' + sekarang_());
-  if (KONGSI_DOMAIN) {
-    try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan jika polisi domain tidak membenarkan */ }
-  }
+  kongsiItem_(file);
   kunci_(() => {
     const peta = petaFail_(kod);
     peta[file.getId()] = item;
@@ -358,6 +360,7 @@ function janaSenaraiSemak(kod) {
   });
   fileDoc.moveTo(folder);
   const pdf = folder.createFile(fileDoc.getAs(MimeType.PDF)).setName(nama + '.pdf');
+  kongsiItem_(fileDoc); kongsiItem_(pdf);
   return { docUrl: fileDoc.getUrl(), pdfUrl: pdf.getUrl(), fail: getFail(kod) };
 }
 
@@ -370,6 +373,35 @@ function gaya_(el, o) {
   if (o.al) a[A.HORIZONTAL_ALIGNMENT] = o.al;
   el.setAttributes(a);
   return el;
+}
+
+/**
+ * Jalankan dari editor: kongsi folder FAIL 3.1.2.1 – 3.1.2.4 dan semua fail di dalamnya
+ * sebagai "sesiapa yang ada pautan boleh lihat" (atau domain sahaja jika KONGSI_AWAM = false).
+ */
+function kongsiSemuaEviden() {
+  const peta = folderFail_();
+  let ok = 0, gagal = 0;
+  const jalan = folder => {
+    if (kongsiItem_(folder)) ok++; else gagal++;
+    const f = folder.getFiles();
+    while (f.hasNext()) { if (kongsiItem_(f.next())) ok++; else gagal++; }
+    const s = folder.getFolders();
+    while (s.hasNext()) jalan(s.next());
+  };
+  Object.keys(peta).forEach(k => jalan(DriveApp.getFolderById(peta[k])));
+  Logger.log('Dikongsi: ' + ok + ' · Gagal: ' + gagal);
+  return { ok: ok, gagal: gagal };
+}
+
+function kongsiItem_(item) {
+  try {
+    item.setSharing(KONGSI_AWAM ? DriveApp.Access.ANYONE_WITH_LINK : DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+    return true;
+  } catch (e) {
+    Logger.log('Tidak dapat kongsi ' + item.getName() + ': ' + e.message);
+    return false;
+  }
 }
 
 /* ---------------- Fungsi dalaman ---------------- */
