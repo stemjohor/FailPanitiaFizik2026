@@ -351,7 +351,7 @@ function buangPt(i,id){
 }
 
 /* ---------- Kod QR ---------- */
-function urlItem(kod,i){return D.appUrl+'?fail='+encodeURIComponent(kod)+'&item='+i;}
+function urlItem(kod,i){return (D.urlAwam||D.appUrl)+'?fail='+encodeURIComponent(kod)+'&item='+i;}
 function buatQR(el,teks,saiz){
   if(typeof QRCode==='undefined'){el.innerHTML='<div class="nofail">Pustaka QR tidak dapat dimuatkan.</div>';return;}
   new QRCode(el,{text:teks,width:saiz,height:saiz,correctLevel:QRCode.CorrectLevel.M});
@@ -360,7 +360,7 @@ function bukaQR(i){
   var url=urlItem(F.kod,i);
   buka('<h3>Kod QR eviden</h3><div class="sub">FAIL '+esc(F.kod)+' · '+(i+1)+'. '+esc(F.items[i])+'</div>'+
     '<div id="qrBox"></div><div class="qrurl">'+esc(url)+'</div>'+
-    '<div class="sub" style="margin-top:8px;text-align:center">Imbas untuk melihat semua fail dan pautan eviden item ini (perlu log masuk akaun moe-dl).</div>'+
+    '<div class="sub" style="margin-top:8px;text-align:center">Imbas untuk melihat semua fail dan pautan eviden item ini. Boleh dibuka oleh sesiapa.</div>'+
     '<div class="kaki"><a class="btn" target="_blank" href="'+esc(url)+'">Buka halaman</a><button onclick="muatTurunQR('+i+')">⬇ Muat turun PNG</button><button onclick="cetakQR(['+i+'])">🖨️ Cetak</button><button class="utama" onclick="tutup()">Tutup</button></div>');
   buatQR(document.getElementById('qrBox'),url,220);
 }
@@ -383,8 +383,8 @@ function cetakQR(senarai){
   setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('cetak');},500);},300);
 }
 function bukaPaparan(){
-  var url=D.appUrl+'?mod=lihat';
-  buka('<h3>Pautan paparan (lihat sahaja)</h3><div class="sub">Kongsi pautan atau kod QR ini kepada guru/penyemak. Mereka boleh melihat senarai semak dan membuka eviden, tetapi tidak boleh menyunting.</div>'+
+  var url=D.urlAwam||(D.appUrl+'?mod=lihat');
+  buka('<h3>Pautan paparan (lihat sahaja)</h3><div class="sub">Kongsi pautan atau kod QR ini kepada sesiapa (tidak perlu log masuk). Mereka boleh melihat senarai semak dan membuka eviden, tetapi tidak boleh menyunting.</div>'+
     '<div id="qrBox"></div><div class="qrurl">'+esc(url)+'</div>'+
     '<div class="kaki"><a class="btn" target="_blank" href="'+esc(url)+'">Buka paparan</a><button onclick="salin(\''+esc(url)+'\')">📋 Salin pautan</button><button onclick="muatTurunQRNama(\'QR Paparan Fail Panitia\')">⬇ Muat turun QR</button><button class="utama" onclick="tutup()">Tutup</button></div>');
   buatQR(document.getElementById('qrBox'),url,220);
